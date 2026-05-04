@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Budget Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #1b4f72;
+      --navy-hover: #154360;
+      --page-bg: #eef2f6;
+      --card: #ffffff;
+      --text: #1a2332;
+      --muted: #5c6b7a;
+      --border: #dce3eb;
+      --focus-ring: rgba(37, 99, 235, 0.35);
+      --shadow-sm: 0 2px 8px rgba(27, 79, 114, 0.06);
+      --shadow-md: 0 8px 24px rgba(27, 79, 114, 0.08);
+      --type-pre: #f59e0b;
+      --type-enc: #ea580c;
+      --type-exp: #dc2626;
+      --type-inc: #16a34a;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background: var(--page-bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header {
+      background: var(--navy);
+      color: #fff;
+      border-radius: 16px;
+      padding: 20px 22px;
+      text-align: center;
+      box-shadow: var(--shadow-md);
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .header .emoji {
+      font-size: 1.5rem;
+      line-height: 1;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 18px 18px 20px;
+      box-shadow: var(--shadow-sm), 0 1px 0 rgba(255, 255, 255, 0.8) inset;
+      border: 1px solid rgba(27, 79, 114, 0.06);
+    }
+
+    .card-title {
+      margin: 0 0 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .form label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      min-height: 72px;
+      resize: vertical;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #9aa8b5;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+    .btn-add {
+      margin-top: 4px;
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 12px;
+      background: var(--navy);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+      box-shadow: 0 4px 14px rgba(27, 79, 114, 0.35);
+    }
+
+    .btn-add:hover {
+      background: var(--navy-hover);
+      box-shadow: 0 6px 20px rgba(27, 79, 114, 0.4);
+    }
+
+    .btn-add:active {
+      transform: scale(0.98);
+    }
+
+    .btn-save-settings {
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      background: #0f766e;
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .btn-save-settings:hover {
+      background: #115e59;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 4px;
+      align-items: stretch;
+    }
+
+    .form-actions .btn-add {
+      flex: 1;
+      margin-top: 0;
+    }
+
+    .btn-import {
+      flex-shrink: 0;
+      padding: 13px 14px;
+      border: 2px solid var(--navy);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--navy);
+      font-size: 0.8rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+      white-space: nowrap;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-import:hover {
+      background: var(--navy);
+      color: #fff;
+    }
+
+    #import-feedback {
+      margin: 10px 0 0;
+      min-height: 1.25em;
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+
+    #import-feedback.success {
+      color: #0f766e;
+    }
+
+    #import-feedback.error {
+      color: #b91c1c;
+    }
+
+    .dashboard-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 480px) {
+      .dashboard-stats {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      border-radius: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+    }
+
+    .stat-box .stat-label {
+      font-size: 0.65rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-box .stat-value {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .stat-box.stat-total .stat-value {
+      color: var(--navy);
+    }
+
+    .stat-box.stat-pre .stat-value {
+      color: var(--type-pre);
+    }
+
+    .stat-box.stat-enc .stat-value {
+      color: var(--type-enc);
+    }
+
+    .stat-box.stat-exp .stat-value {
+      color: var(--type-exp);
+    }
+
+    .stat-box.stat-inc .stat-value {
+      color: var(--type-inc);
+    }
+
+    .stat-box.stat-rem .stat-value {
+      color: var(--type-inc);
+    }
+
+    .stat-box.stat-rem.negative .stat-value {
+      color: var(--type-exp);
+    }
+
+    .budget-bar-wrap {
+      margin-top: 4px;
+    }
+
+    .budget-bar-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .budget-bar {
+      display: flex;
+      height: 14px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #e2e8f0;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+
+    .budget-bar-seg {
+      min-width: 0;
+      height: 100%;
+      transition: width 0.35s ease;
+    }
+
+    .budget-bar-pre {
+      background: linear-gradient(180deg, #fbbf24, #f59e0b);
+    }
+
+    .budget-bar-enc {
+      background: linear-gradient(180deg, #fb923c, #ea580c);
+    }
+
+    .budget-bar-exp {
+      background: linear-gradient(180deg, #f87171, #dc2626);
+    }
+
+    .budget-bar-rem {
+      background: linear-gradient(180deg, #4ade80, #16a34a);
+    }
+
+    .budget-legend {
+      margin: 10px 0 0;
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .count {
+      color: var(--muted);
+      font-size: 0.875rem;
+      margin: 0 0 10px;
+      font-weight: 500;
+    }
+
+    #transaction-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: min(48vh, 360px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    #transaction-list li.tx-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 14px 14px 16px;
+      background: var(--card);
+      border-radius: 14px;
+      border: 1px solid rgba(27, 79, 114, 0.08);
+      box-shadow: var(--shadow-sm);
+      border-left: 4px solid var(--tx-accent, #6b7280);
+    }
+
+    .type-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      margin-top: 4px;
+      background: var(--tx-accent, #6b7280);
+    }
+
+    .tx-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .tx-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+      word-break: break-word;
+    }
+
+    .tx-type-pill {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.06);
+      color: var(--muted);
+      width: fit-content;
+    }
+
+    .tx-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .tx-notes {
+      font-size: 0.8rem;
+      color: #475569;
+      font-style: italic;
+      margin-top: 2px;
+    }
+
+    .tx-amount {
+      font-weight: 800;
+      font-size: 0.95rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tx-amount.income {
+      color: var(--type-inc);
+    }
+
+    .tx-amount.outflow {
+      color: var(--text);
+    }
+
+    .delete-btn {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: #dc2626;
+      font-size: 1.35rem;
+      line-height: 1;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .delete-btn:hover {
+      background: rgba(220, 38, 38, 0.1);
+    }
+
+    .empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 28px 16px;
+      font-size: 0.9rem;
+      border-radius: 14px;
+      border: 1px dashed var(--border);
+    }
+
+    .btn-ai {
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #fff;
+      cursor: pointer;
+      background: linear-gradient(135deg, #2563eb 0%, #6366f1 45%, #7c3aed 100%);
+      box-shadow: 0 6px 22px rgba(99, 102, 241, 0.35);
+      transition: transform 0.15s ease, filter 0.2s ease;
+    }
+
+    .btn-ai:hover:not(:disabled) {
+      filter: brightness(1.05);
+    }
+
+    .btn-ai:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .ai-card {
+      border-radius: 16px;
+      padding: 18px 18px 20px;
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      background: linear-gradient(145deg, rgba(219, 234, 254, 0.85) 0%, rgba(237, 233, 254, 0.75) 50%, rgba(224, 231, 255, 0.9) 100%);
+      box-shadow: var(--shadow-md);
+    }
+
+    .ai-title {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ai-response {
+      margin: 0;
+      color: #334155;
+      line-height: 1.55;
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+    }
+
+    .settings-saved {
+      font-size: 0.85rem;
+      color: #0f766e;
+      font-weight: 600;
+      margin-top: 8px;
+      min-height: 1.2em;
+    }
+
+    @media (max-width: 380px) {
+      body {
+        padding: 12px;
+      }
+
+      input,
+      select,
+      textarea,
+      .btn-add,
+      .btn-import,
+      .btn-ai,
+      .btn-save-settings {
+        min-height: 46px;
+      }
+
+      textarea {
+        min-height: 80px;
+      }
+
+      .form-actions {
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="header">
+      <h1><span class="emoji" aria-hidden="true">📊</span> Budget Tracker</h1>
+    </header>
+
+    <section class="card" aria-labelledby="settings-heading">
+      <h2 id="settings-heading" class="card-title">Budget setup</h2>
+      <form id="budget-settings-form" class="form">
+        <div class="field">
+          <label for="setting-total-budget">Total budget amount (USD)</label>
+          <input id="setting-total-budget" type="number" min="0" step="0.01" placeholder="e.g. 10000" />
+        </div>
+        <div class="field">
+          <label for="setting-period-start">Budget period start</label>
+          <input id="setting-period-start" type="date" />
+        </div>
+        <div class="field">
+          <label for="setting-period-end">Budget expiry date</label>
+          <input id="setting-period-end" type="date" />
+        </div>
+        <div class="field">
+          <label for="setting-department">Department / project name</label>
+          <input id="setting-department" type="text" placeholder="e.g. Q1 Marketing" />
+        </div>
+        <button type="submit" class="btn-save-settings">Save budget settings</button>
+        <p id="settings-saved-msg" class="settings-saved" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="dash-heading">
+      <h2 id="dash-heading" class="card-title">Budget overview</h2>
+      <div class="dashboard-stats" id="dashboard-stats"></div>
+      <div class="budget-bar-wrap">
+        <div class="budget-bar-label">Allocation vs budget</div>
+        <div class="budget-bar" id="budget-bar" role="img" aria-label="Budget segments: pre-encumbered, encumbered, spent, remaining"></div>
+        <p class="budget-legend" id="budget-legend"></p>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="add-heading">
+      <h2 id="add-heading" class="card-title">Add transaction</h2>
+      <form id="transaction-form" class="form">
+        <div class="field">
+          <label for="tx-name">Name / description</label>
+          <input id="tx-name" type="text" placeholder="What is this for?" required />
+        </div>
+        <div class="field">
+          <label for="tx-amount">Amount (USD)</label>
+          <input id="tx-amount" type="number" min="0.01" step="0.01" placeholder="0.00" required />
+        </div>
+        <div class="field">
+          <label for="tx-category">Category</label>
+          <select id="tx-category" required>
+            <option value="Food">Food</option>
+            <option value="Transport">Transport</option>
+            <option value="Work">Work</option>
+            <option value="Personal">Personal</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="tx-type">Transaction type</label>
+          <select id="tx-type" required>
+            <option value="pre-encumbrance">Pre-encumbrance (planned)</option>
+            <option value="encumbrance">Encumbrance (committed)</option>
+            <option value="expense" selected>Expense (actual spent)</option>
+            <option value="income">Income / credit</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="tx-date">Date</label>
+          <input id="tx-date" type="date" required />
+        </div>
+        <div class="field" id="field-expected-pay">
+          <label for="tx-expected-pay">Expected payment date (encumbrances)</label>
+          <input id="tx-expected-pay" type="date" />
+        </div>
+        <div class="field">
+          <label for="tx-notes">Notes</label>
+          <textarea id="tx-notes" placeholder="Optional context"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn-add">Add transaction</button>
+          <button type="button" class="btn-import" id="import-trigger">Import Excel/CSV</button>
+        </div>
+        <input
+          id="import-file-input"
+          type="file"
+          class="visually-hidden"
+          accept=".csv,.xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv"
+          tabindex="-1"
+          aria-hidden="true"
+        />
+        <p id="import-feedback" class="count" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="list-heading">
+      <h2 id="list-heading" class="visually-hidden">Transactions</h2>
+      <p id="transaction-count" class="count">Transactions: 0</p>
+      <ul id="transaction-list" aria-live="polite"></ul>
+    </section>
+
+    <button id="get-ai-advice" class="btn-ai" type="button">Get AI advice</button>
+
+    <section class="ai-card" aria-live="polite">
+      <h2 class="ai-title"><span aria-hidden="true">✨</span> AI advice</h2>
+      <p id="ai-response" class="ai-response">
+        Tap “Get AI advice” for budget pacing, encumbrance timing, and risk analysis using your saved data.
+      </p>
+    </section>
+  </div>
+
+  <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+  <script>
+    const STORAGE_TRANSACTIONS = "budget-tracker-transactions";
+    const STORAGE_SETTINGS = "budget-tracker-budget-settings";
+    const LEGACY_EXPENSES_KEY = "expense-tracker-expenses";
+
+    const TYPE_META = {
+      "pre-encumbrance": { label: "Pre-encumbrance", color: "var(--type-pre)" },
+      encumbrance: { label: "Encumbrance", color: "var(--type-enc)" },
+      expense: { label: "Expense", color: "var(--type-exp)" },
+      income: { label: "Income", color: "var(--type-inc)" }
+    };
+
+    const budgetSettingsForm = document.getElementById("budget-settings-form");
+    const settingTotalBudget = document.getElementById("setting-total-budget");
+    const settingPeriodStart = document.getElementById("setting-period-start");
+    const settingPeriodEnd = document.getElementById("setting-period-end");
+    const settingDepartment = document.getElementById("setting-department");
+    const settingsSavedMsg = document.getElementById("settings-saved-msg");
+
+    const dashboardStats = document.getElementById("dashboard-stats");
+    const budgetBar = document.getElementById("budget-bar");
+    const budgetLegend = document.getElementById("budget-legend");
+
+    const form = document.getElementById("transaction-form");
+    const nameInput = document.getElementById("tx-name");
+    const categoryInput = document.getElementById("tx-category");
+    const amountInput = document.getElementById("tx-amount");
+    const typeInput = document.getElementById("tx-type");
+    const dateInput = document.getElementById("tx-date");
+    const expectedPayInput = document.getElementById("tx-expected-pay");
+    const notesInput = document.getElementById("tx-notes");
+    const fieldExpectedPay = document.getElementById("field-expected-pay");
+
+    const list = document.getElementById("transaction-list");
+    const countEl = document.getElementById("transaction-count");
+    const aiAdviceButton = document.getElementById("get-ai-advice");
+    const aiResponse = document.getElementById("ai-response");
+    const importTrigger = document.getElementById("import-trigger");
+    const importFileInput = document.getElementById("import-file-input");
+    const importFeedback = document.getElementById("import-feedback");
+
+    const transactions = [];
+    let nextTransactionId = 1;
+
+    const budgetSettings = {
+      totalBudget: "",
+      periodStart: "",
+      periodEnd: "",
+      department: ""
+    };
+
+    function todayISODate() {
+      const d = new Date();
+      return d.toISOString().slice(0, 10);
+    }
+
+    function migrateLegacyExpenses() {
+      try {
+        const existing = localStorage.getItem(STORAGE_TRANSACTIONS);
+        if (existing) {
+          localStorage.removeItem(LEGACY_EXPENSES_KEY);
+          return;
+        }
+        const raw = localStorage.getItem(LEGACY_EXPENSES_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (!Array.isArray(data)) {
+          localStorage.removeItem(LEGACY_EXPENSES_KEY);
+          return;
+        }
+        const mapped = data.map((item) => ({
+          id: item.id,
+          name: String(item.name || "").trim() || "Untitled",
+          amount: Number(item.amount) || 0,
+          category: String(item.category || "Other"),
+          type: "expense",
+          date: item.date || new Date().toISOString(),
+          expectedPaymentDate: "",
+          notes: ""
+        }));
+        localStorage.setItem(STORAGE_TRANSACTIONS, JSON.stringify(mapped));
+        localStorage.removeItem(LEGACY_EXPENSES_KEY);
+      } catch (e) {
+        console.warn("Legacy migration skipped", e);
+      }
+    }
+
+    function saveBudgetSettingsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_SETTINGS, JSON.stringify(budgetSettings));
+      } catch (e) {
+        console.error("Failed to save budget settings", e);
+      }
+    }
+
+    function loadBudgetSettingsFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_SETTINGS);
+        if (!raw) return;
+        const o = JSON.parse(raw);
+        if (o && typeof o === "object") {
+          budgetSettings.totalBudget = o.totalBudget != null ? String(o.totalBudget) : "";
+          budgetSettings.periodStart = o.periodStart != null ? String(o.periodStart) : "";
+          budgetSettings.periodEnd = o.periodEnd != null ? String(o.periodEnd) : "";
+          budgetSettings.department = o.department != null ? String(o.department) : "";
+        }
+      } catch (e) {
+        console.warn("Budget settings load failed", e);
+      }
+      settingTotalBudget.value = budgetSettings.totalBudget;
+      settingPeriodStart.value = budgetSettings.periodStart;
+      settingPeriodEnd.value = budgetSettings.periodEnd;
+      settingDepartment.value = budgetSettings.department;
+    }
+
+    function saveTransactionsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_TRANSACTIONS, JSON.stringify(transactions));
+      } catch (e) {
+        console.error("Failed to save transactions", e);
+      }
+    }
+
+    function readTransactionsFromLocalStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_TRANSACTIONS);
+        if (!raw) return [];
+        const data = JSON.parse(raw);
+        return Array.isArray(data) ? data : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function normalizeType(t) {
+      const s = String(t || "expense")
+        .toLowerCase()
+        .trim();
+      if (s === "pre-encumbrance" || s === "pre_encumbrance" || s === "preencumbrance") return "pre-encumbrance";
+      if (s === "encumbrance" || s === "encumbered") return "encumbrance";
+      if (s === "income" || s === "credit") return "income";
+      return "expense";
+    }
+
+    function loadTransactionsFromStorage() {
+      const data = readTransactionsFromLocalStorage();
+      transactions.length = 0;
+      let maxId = 0;
+      for (const item of data) {
+        let id = Number(item?.id);
+        if (!Number.isFinite(id) || id <= 0) {
+          maxId += 1;
+          id = maxId;
+        } else {
+          maxId = Math.max(maxId, id);
+        }
+        const name = String(item?.name ?? "").trim() || "Untitled";
+        let amount = Number(item?.amount);
+        if (!Number.isFinite(amount) || amount < 0) amount = 0;
+        const category = String(item?.category ?? "Other").trim() || "Other";
+        const type = normalizeType(item?.type);
+        const date =
+          typeof item?.date === "string" && item.date.trim()
+            ? item.date.trim().slice(0, 10)
+            : todayISODate();
+        const expectedPaymentDate =
+          typeof item?.expectedPaymentDate === "string" && item.expectedPaymentDate.trim()
+            ? item.expectedPaymentDate.trim().slice(0, 10)
+            : "";
+        const notes = typeof item?.notes === "string" ? item.notes : "";
+        transactions.push({ id, name, category, amount, type, date, expectedPaymentDate, notes });
+      }
+      nextTransactionId = maxId + 1;
+    }
+
+    function computeBudgetBreakdown() {
+      let preEncumbered = 0;
+      let encumbered = 0;
+      let actuallySpent = 0;
+      let income = 0;
+      for (const t of transactions) {
+        const a = Number(t.amount);
+        if (!Number.isFinite(a) || a <= 0) continue;
+        switch (t.type) {
+          case "pre-encumbrance":
+            preEncumbered += a;
+            break;
+          case "encumbrance":
+            encumbered += a;
+            break;
+          case "income":
+            income += a;
+            break;
+          default:
+            actuallySpent += a;
+        }
+      }
+      const totalBudget = Number.parseFloat(String(budgetSettings.totalBudget).replace(/,/g, "")) || 0;
+      const remainingAvailable = totalBudget - preEncumbered - encumbered - actuallySpent + income;
+      return {
+        totalBudget,
+        preEncumbered,
+        encumbered,
+        actuallySpent,
+        income,
+        remainingAvailable
+      };
+    }
+
+    function updateDashboard() {
+      const b = computeBudgetBreakdown();
+      const total = b.totalBudget;
+
+      dashboardStats.innerHTML = `
+        <div class="stat-box stat-total"><div class="stat-label">Total budget</div><div class="stat-value">${formatCurrency(total)}</div></div>
+        <div class="stat-box stat-pre"><div class="stat-label">Pre-encumbered</div><div class="stat-value">${formatCurrency(b.preEncumbered)}</div></div>
+        <div class="stat-box stat-enc"><div class="stat-label">Encumbered</div><div class="stat-value">${formatCurrency(b.encumbered)}</div></div>
+        <div class="stat-box stat-exp"><div class="stat-label">Actually spent</div><div class="stat-value">${formatCurrency(b.actuallySpent)}</div></div>
+        <div class="stat-box stat-inc"><div class="stat-label">Income / credit</div><div class="stat-value">${formatCurrency(b.income)}</div></div>
+        <div class="stat-box stat-rem${b.remainingAvailable < 0 ? " negative" : ""}"><div class="stat-label">Remaining</div><div class="stat-value">${formatCurrency(b.remainingAvailable)}</div></div>
+      `;
+
+      budgetBar.innerHTML = "";
+      const p = b.preEncumbered;
+      const e = b.encumbered;
+      const x = b.actuallySpent;
+      const r = Math.max(0, b.remainingAvailable);
+      const sumSeg = p + e + x + r;
+
+      function addSeg(className, widthPct) {
+        if (widthPct <= 0) return;
+        const el = document.createElement("div");
+        el.className = `budget-bar-seg ${className}`;
+        el.style.width = `${widthPct}%`;
+        el.style.flex = `0 0 ${widthPct}%`;
+        budgetBar.appendChild(el);
+      }
+
+      if (sumSeg <= 0) {
+        const el = document.createElement("div");
+        el.className = "budget-bar-seg";
+        el.style.flex = "1";
+        el.style.background = "#e2e8f0";
+        budgetBar.appendChild(el);
+      } else {
+        const scale = 100 / sumSeg;
+        addSeg("budget-bar-pre", p * scale);
+        addSeg("budget-bar-enc", e * scale);
+        addSeg("budget-bar-exp", x * scale);
+        addSeg("budget-bar-rem", r * scale);
+      }
+
+      budgetLegend.textContent =
+        "[ Amber = pre-encumbered ] [ Orange = encumbered ] [ Red = spent ] [ Green = remaining vs budget ]. " +
+        (total <= 0 ? "Set a total budget above to scale the bar against your limit." : "");
+    }
+
+    function formatCurrency(value) {
+      const n = Number(value);
+      if (!Number.isFinite(n)) return "$0.00";
+      return `$${n.toFixed(2)}`;
+    }
+
+    function formatDisplayDate(iso) {
+      if (!iso || typeof iso !== "string") return "";
+      try {
+        const d = new Date(iso + (iso.length <= 10 ? "T12:00:00" : ""));
+        if (Number.isNaN(d.getTime())) return iso;
+        return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+      } catch {
+        return iso;
+      }
+    }
+
+    function toggleExpectedPayField() {
+      const t = typeInput.value;
+      const show = t === "encumbrance" || t === "pre-encumbrance";
+      fieldExpectedPay.style.display = show ? "flex" : "none";
+    }
+
+    typeInput.addEventListener("change", toggleExpectedPayField);
+
+    function setImportFeedback(message, type) {
+      importFeedback.textContent = message || "";
+      importFeedback.classList.remove("success", "error");
+      if (type === "success") importFeedback.classList.add("success");
+      if (type === "error") importFeedback.classList.add("error");
+    }
+
+    function parseAmountCell(value) {
+      if (value == null || value === "") return Number.NaN;
+      if (typeof value === "number" && Number.isFinite(value)) return value;
+      const s = String(value).replace(/[$£€,\s]/g, "").replace(/[^\d.-]/g, "");
+      const n = Number.parseFloat(s);
+      return Number.isFinite(n) ? n : Number.NaN;
+    }
+
+    /** Formula strings or unparsed cells → 0 for budget workbook import */
+    function parseBudgetImportNumber(value) {
+      if (value == null || value === "") return 0;
+      const s = String(value).trim();
+      if (s.startsWith("=")) return 0;
+      const n = parseAmountCell(value);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    /**
+     * Columns A–F: Account Description, Budget, Expense, Encumbrance, Available, Notes
+     */
+    function detectAccountBudgetSpreadsheet(aoa) {
+      if (!aoa || aoa.length < 2) return false;
+      const h = (aoa[0] || []).map((c) => normalizeHeaderKey(String(c ?? "")));
+      const c0 = h[0] || "";
+      const c1 = h[1] || "";
+      const c2 = h[2] || "";
+      const c3 = h[3] || "";
+      const rowLen = (aoa[0] || []).length;
+      const headerLooks =
+        (c0.includes("account") && c0.includes("description")) ||
+        (c0.includes("description") && c1.includes("budget"));
+      const colsLook =
+        rowLen >= 6 &&
+        c1.includes("budget") &&
+        (c2.includes("expense") || c2.includes("actual")) &&
+        (c3.includes("encumbrance") || c3.includes("encumb"));
+      return headerLooks || colsLook;
+    }
+
+    function importAccountBudgetSpreadsheet(aoa) {
+      let sumBudget = 0;
+      let accountLines = 0;
+      let expenseCount = 0;
+      let encCount = 0;
+      const dateStr = todayISODate();
+      const added = [];
+
+      for (let i = 1; i < aoa.length; i++) {
+        const row = aoa[i] || [];
+        const accountDesc = String(row[0] ?? "").trim();
+        if (!accountDesc) continue;
+
+        accountLines += 1;
+
+        const budgetAmt = parseBudgetImportNumber(row[1]);
+        sumBudget += budgetAmt;
+
+        const expenseAmt = parseBudgetImportNumber(row[2]);
+        const encAmt = parseBudgetImportNumber(row[3]);
+        const notes = row.length > 5 ? String(row[5] ?? "").trim() : "";
+
+        const category = accountDesc;
+
+        if (expenseAmt > 0) {
+          added.push({
+            id: nextTransactionId++,
+            name: accountDesc,
+            category,
+            amount: expenseAmt,
+            type: "expense",
+            date: dateStr,
+            expectedPaymentDate: "",
+            notes
+          });
+          expenseCount += 1;
+        }
+        if (encAmt > 0) {
+          added.push({
+            id: nextTransactionId++,
+            name: accountDesc,
+            category,
+            amount: encAmt,
+            type: "encumbrance",
+            date: dateStr,
+            expectedPaymentDate: "",
+            notes
+          });
+          encCount += 1;
+        }
+      }
+
+      if (accountLines === 0) {
+        setImportFeedback("No account rows found after the header row.", "error");
+        return;
+      }
+
+      budgetSettings.totalBudget = sumBudget.toFixed(2);
+      saveBudgetSettingsToStorage();
+      settingTotalBudget.value = budgetSettings.totalBudget;
+
+      transactions.push(...added);
+      saveTransactionsToStorage();
+      renderTransactions();
+
+      const budgetDisplay = formatCurrency(sumBudget);
+      setImportFeedback(
+        `Imported ${expenseCount} expense${expenseCount === 1 ? "" : "s"}, ${encCount} encumbrance${encCount === 1 ? "" : "s"} from ${accountLines} account line${accountLines === 1 ? "" : "s"}. Budget set to ${budgetDisplay}`,
+        "success"
+      );
+    }
+
+    function normalizeHeaderKey(key) {
+      return String(key ?? "")
+        .toLowerCase()
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function mapTypeFromCell(raw) {
+      const s = String(raw ?? "")
+        .toLowerCase()
+        .trim();
+      if (!s) return "expense";
+      if (s.includes("income") || s.includes("credit") || s === "cr") return "income";
+      if (s.includes("pre") && s.includes("encumb")) return "pre-encumbrance";
+      if (s.includes("pre-enc") || s.includes("planned")) return "pre-encumbrance";
+      if (s.includes("encumb") || s.includes("committed")) return "encumbrance";
+      if (s.includes("expense") || s.includes("actual") || s === "spend") return "expense";
+      return "expense";
+    }
+
+    function resolveTransactionImportKeys(sampleRow) {
+      const keys = Object.keys(sampleRow);
+      if (keys.length === 0) return null;
+
+      let nameKey;
+      let amountKey;
+      let typeKey;
+      let categoryKey;
+      let dateKey;
+      let notesKey;
+      let expectedKey;
+
+      for (const k of keys) {
+        const h = normalizeHeaderKey(k);
+        if (
+          !nameKey &&
+          (h === "name" ||
+            h.includes("description") ||
+            h.includes("merchant") ||
+            h.includes("item") ||
+            h === "title" ||
+            h === "payee")
+        ) {
+          nameKey = k;
+        }
+        if (
+          !amountKey &&
+          (h === "amount" ||
+            h.includes("amount") ||
+            h === "total" ||
+            h.includes("cost") ||
+            h.includes("price") ||
+            h === "value" ||
+            h === "sum")
+        ) {
+          amountKey = k;
+        }
+        if (
+          !typeKey &&
+          (h === "type" ||
+            h.includes("transaction type") ||
+            h === "txn type" ||
+            h.includes("encumb") ||
+            h === "class")
+        ) {
+          typeKey = k;
+        }
+        if (!categoryKey && (h === "category" || h.includes("category"))) {
+          categoryKey = k;
+        }
+        if (
+          !dateKey &&
+          (h === "date" ||
+            (h.includes("date") && !h.includes("expected") && !h.includes("due") && !h.includes("pay by")))
+        ) {
+          dateKey = k;
+        }
+        if (
+          !expectedKey &&
+          ((h.includes("expected") && h.includes("pay")) || h.includes("due date") || h === "pay by")
+        ) {
+          expectedKey = k;
+        }
+        if (!notesKey && (h === "notes" || h.includes("note") || h === "memo" || h === "comment")) {
+          notesKey = k;
+        }
+      }
+
+      if (!nameKey || !amountKey) {
+        if (keys.length >= 5) {
+          return {
+            nameKey: keys[0],
+            amountKey: keys[1],
+            typeKey: keys[2],
+            categoryKey: keys[3],
+            dateKey: keys[4],
+            notesKey: keys[5],
+            expectedKey: keys[6]
+          };
+        }
+        if (keys.length >= 3) {
+          return {
+            nameKey: keys[0],
+            amountKey: keys[1],
+            typeKey: null,
+            categoryKey: keys[2],
+            dateKey: null,
+            notesKey: null,
+            expectedKey: null
+          };
+        }
+        return null;
+      }
+
+      return {
+        nameKey,
+        amountKey,
+        typeKey,
+        categoryKey: categoryKey || null,
+        dateKey: dateKey || null,
+        notesKey: notesKey || null,
+        expectedKey: expectedKey || null
+      };
+    }
+
+    function importRowsFromObjects(rows) {
+      if (!rows.length) {
+        setImportFeedback("No rows found in that file.", "error");
+        return;
+      }
+      const mapping = resolveTransactionImportKeys(rows[0]);
+      if (!mapping) {
+        setImportFeedback("Could not map columns. Include name and amount (or five columns in order).", "error");
+        return;
+      }
+
+      const added = [];
+      for (const row of rows) {
+        const name = String(row[mapping.nameKey] ?? "").trim();
+        const amount = parseAmountCell(row[mapping.amountKey]);
+        const typeRaw = mapping.typeKey != null ? row[mapping.typeKey] : "";
+        const type = mapTypeFromCell(typeRaw);
+        const categoryRaw = mapping.categoryKey != null ? String(row[mapping.categoryKey] ?? "").trim() : "";
+        const category = categoryRaw || "Other";
+        let dateStr = mapping.dateKey != null ? String(row[mapping.dateKey] ?? "").trim() : "";
+        if (dateStr && dateStr.length > 10) dateStr = dateStr.slice(0, 10);
+        if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+          try {
+            const d = mapping.dateKey != null ? row[mapping.dateKey] : null;
+            if (d instanceof Date && !Number.isNaN(d.getTime())) {
+              dateStr = d.toISOString().slice(0, 10);
+            } else {
+              dateStr = todayISODate();
+            }
+          } catch {
+            dateStr = todayISODate();
+          }
+        }
+        let expectedPaymentDate = "";
+        if (mapping.expectedKey != null) {
+          const ex = String(row[mapping.expectedKey] ?? "").trim();
+          expectedPaymentDate = ex.length >= 10 ? ex.slice(0, 10) : "";
+        }
+        const notes =
+          mapping.notesKey != null ? String(row[mapping.notesKey] ?? "").trim() : "";
+
+        if (!name || !Number.isFinite(amount) || amount <= 0) continue;
+
+        added.push({
+          id: nextTransactionId++,
+          name,
+          category,
+          amount,
+          type,
+          date: dateStr,
+          expectedPaymentDate,
+          notes
+        });
+      }
+
+      if (!added.length) {
+        setImportFeedback("No valid rows (need name and a positive amount).", "error");
+        return;
+      }
+
+      transactions.push(...added);
+      saveTransactionsToStorage();
+      renderTransactions();
+      updateDashboard();
+      setImportFeedback(`${added.length} transaction${added.length === 1 ? "" : "s"} imported successfully`, "success");
+    }
+
+    async function handleImportFile(file) {
+      setImportFeedback("");
+      if (!file) return;
+      if (!window.XLSX) {
+        setImportFeedback("Spreadsheet library failed to load.", "error");
+        return;
+      }
+      try {
+        const buf = await file.arrayBuffer();
+        const wb = XLSX.read(buf, {
+          type: "array",
+          cellFormula: false
+        });
+        const sheetName = wb.SheetNames[0];
+        if (!sheetName) {
+          setImportFeedback("Workbook has no sheets.", "error");
+          return;
+        }
+        const sheet = wb.Sheets[sheetName];
+
+        const aoa = XLSX.utils.sheet_to_json(sheet, {
+          header: 1,
+          raw: false,
+          defval: ""
+        });
+        if (!Array.isArray(aoa) || aoa.length === 0) {
+          setImportFeedback("Sheet is empty or unreadable.", "error");
+          return;
+        }
+
+        if (detectAccountBudgetSpreadsheet(aoa)) {
+          importAccountBudgetSpreadsheet(aoa);
+          return;
+        }
+
+        const rows = XLSX.utils.sheet_to_json(sheet, {
+          defval: "",
+          raw: false
+        });
+        if (!Array.isArray(rows) || rows.length === 0) {
+          setImportFeedback("Sheet is empty or unreadable.", "error");
+          return;
+        }
+        importRowsFromObjects(rows);
+      } catch (err) {
+        console.error(err);
+        setImportFeedback("Could not read that file. Try .csv or .xlsx.", "error");
+      } finally {
+        importFileInput.value = "";
+      }
+    }
+
+    function getCategoryColor(category) {
+      const colors = {
+        Food: "#f59e0b",
+        Transport: "#0ea5e9",
+        Work: "#6366f1",
+        Personal: "#ec4899",
+        Other: "#10b981"
+      };
+      return colors[category] || "#6b7280";
+    }
+
+    function renderTransactions() {
+      list.innerHTML = "";
+
+      if (transactions.length === 0) {
+        const emptyItem = document.createElement("li");
+        emptyItem.className = "empty";
+        emptyItem.textContent = "No transactions yet. Add one or import a spreadsheet.";
+        list.appendChild(emptyItem);
+        countEl.textContent = "Transactions: 0";
+        updateDashboard();
+        return;
+      }
+
+      transactions.forEach((tx, index) => {
+        const meta = TYPE_META[tx.type] || TYPE_META.expense;
+        const item = document.createElement("li");
+        item.className = "tx-card";
+        item.style.setProperty("--tx-accent", meta.color);
+
+        const dot = document.createElement("span");
+        dot.className = "type-dot";
+        dot.style.backgroundColor = meta.color;
+        dot.setAttribute("aria-hidden", "true");
+
+        const body = document.createElement("div");
+        body.className = "tx-body";
+
+        const nameEl = document.createElement("span");
+        nameEl.className = "tx-name";
+        nameEl.textContent = tx.name;
+
+        const pill = document.createElement("span");
+        pill.className = "tx-type-pill";
+        pill.textContent = meta.label;
+
+        const metaEl = document.createElement("div");
+        metaEl.className = "tx-meta";
+        const parts = [tx.category, formatDisplayDate(tx.date)];
+        if (tx.expectedPaymentDate && (tx.type === "encumbrance" || tx.type === "pre-encumbrance")) {
+          parts.push(`Due ${formatDisplayDate(tx.expectedPaymentDate)}`);
+        }
+        metaEl.textContent = parts.filter(Boolean).join(" · ");
+
+        body.appendChild(nameEl);
+        body.appendChild(pill);
+        body.appendChild(metaEl);
+
+        if (tx.notes && String(tx.notes).trim()) {
+          const ne = document.createElement("div");
+          ne.className = "tx-notes";
+          ne.textContent = tx.notes.trim();
+          body.appendChild(ne);
+        }
+
+        const amt = document.createElement("span");
+        amt.className = "tx-amount " + (tx.type === "income" ? "income" : "outflow");
+        amt.textContent = (tx.type === "income" ? "+" : "") + formatCurrency(tx.amount);
+
+        const del = document.createElement("button");
+        del.className = "delete-btn";
+        del.type = "button";
+        del.setAttribute("aria-label", `Delete ${tx.name}`);
+        del.textContent = "×";
+        del.addEventListener("click", () => {
+          transactions.splice(index, 1);
+          saveTransactionsToStorage();
+          renderTransactions();
+        });
+
+        item.appendChild(dot);
+        item.appendChild(body);
+        item.appendChild(amt);
+        item.appendChild(del);
+        list.appendChild(item);
+      });
+
+      countEl.textContent = `Transactions: ${transactions.length}`;
+      updateDashboard();
+    }
+
+    function buildAiPayloadTransactions(source) {
+      return source
+        .map((x) => {
+          const row = {
+            name: String(x?.name ?? "").trim(),
+            category: String(x?.category ?? "Other").trim() || "Other",
+            amount: Number(x?.amount),
+            type: normalizeType(x?.type),
+            date: typeof x?.date === "string" && x.date.trim() ? x.date.trim().slice(0, 10) : "",
+            expectedPaymentDate:
+              typeof x?.expectedPaymentDate === "string" && x.expectedPaymentDate.trim()
+                ? x.expectedPaymentDate.trim().slice(0, 10)
+                : "",
+            notes: typeof x?.notes === "string" ? x.notes.trim() : ""
+          };
+          return row;
+        })
+        .filter((x) => {
+          if (!x.name || !Number.isFinite(x.amount) || x.amount <= 0) return false;
+          return true;
+        });
+    }
+
+    async function getAiAdvice() {
+      aiAdviceButton.disabled = true;
+      aiResponse.textContent = "AI is thinking...";
+
+      let source = readTransactionsFromLocalStorage();
+      if (!source.length && transactions.length > 0) source = transactions.slice();
+
+      const payloadTransactions = buildAiPayloadTransactions(source);
+      const breakdown = computeBudgetBreakdown();
+
+      try {
+        const res = await fetch("/api/advice", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            transactions: payloadTransactions,
+            budgetSettings: {
+              totalBudget: budgetSettings.totalBudget,
+              periodStart: budgetSettings.periodStart,
+              periodEnd: budgetSettings.periodEnd,
+              department: budgetSettings.department
+            },
+            budgetBreakdown: {
+              preEncumbered: breakdown.preEncumbered,
+              encumbered: breakdown.encumbered,
+              actuallySpent: breakdown.actuallySpent,
+              income: breakdown.income,
+              remainingAvailable: breakdown.remainingAvailable
+            }
+          })
+        });
+
+        let data;
+        try {
+          data = await res.json();
+        } catch {
+          data = {};
+        }
+
+        if (!res.ok) {
+          aiResponse.textContent =
+            typeof data.error === "string" && data.error.trim()
+              ? data.error.trim()
+              : `Unable to get AI advice (${res.status}).`;
+          return;
+        }
+
+        if (data.advice && typeof data.advice === "string") {
+          aiResponse.textContent = data.advice.trim();
+          return;
+        }
+
+        aiResponse.textContent = "No advice returned.";
+      } catch {
+        aiResponse.textContent = "Network error. Is the server running?";
+      } finally {
+        aiAdviceButton.disabled = false;
+      }
+    }
+
+    budgetSettingsForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      budgetSettings.totalBudget = settingTotalBudget.value.trim();
+      budgetSettings.periodStart = settingPeriodStart.value;
+      budgetSettings.periodEnd = settingPeriodEnd.value;
+      budgetSettings.department = settingDepartment.value.trim();
+      saveBudgetSettingsToStorage();
+      updateDashboard();
+      settingsSavedMsg.textContent = "Budget settings saved.";
+      setTimeout(() => {
+        settingsSavedMsg.textContent = "";
+      }, 2500);
+    });
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const name = nameInput.value.trim();
+      const category = categoryInput.value;
+      const amount = Number.parseFloat(amountInput.value);
+      const type = normalizeType(typeInput.value);
+      const dateVal = dateInput.value || todayISODate();
+      const expectedPay = expectedPayInput.value || "";
+      const notes = notesInput.value.trim();
+
+      if (!name || !category || Number.isNaN(amount) || amount <= 0) return;
+
+      transactions.push({
+        id: nextTransactionId++,
+        name,
+        category,
+        amount,
+        type,
+        date: dateVal,
+        expectedPaymentDate: expectedPay,
+        notes
+      });
+      saveTransactionsToStorage();
+      nameInput.value = "";
+      amountInput.value = "";
+      notesInput.value = "";
+      expectedPayInput.value = "";
+      nameInput.focus();
+      renderTransactions();
+    });
+
+    importTrigger.addEventListener("click", () => {
+      setImportFeedback("");
+      importFileInput.click();
+    });
+    importFileInput.addEventListener("change", (event) => {
+      const file = event.target.files && event.target.files[0];
+      if (file) handleImportFile(file);
+    });
+
+    aiAdviceButton.addEventListener("click", getAiAdvice);
+
+    migrateLegacyExpenses();
+    loadBudgetSettingsFromStorage();
+    loadTransactionsFromStorage();
+    dateInput.value = dateInput.value || todayISODate();
+    toggleExpectedPayField();
+    renderTransactions();
+  </script>
+</body>
+</html>
